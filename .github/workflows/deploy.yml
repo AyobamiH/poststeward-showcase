@@ -13,13 +13,25 @@ on:
       - .github/workflows/deploy.yml
   workflow_dispatch:
     inputs:
+      approved_showcase_sha:
+        description: Independently approved exact Showcase commit SHA
+        required: true
+        type: string
       runtime_revision:
-        description: Expected exact production runtime SHA (blank selects the live verified release)
-        required: false
+        description: Independently reviewed production runtime SHA
+        required: true
+        type: string
+      runtime_tree_sha256:
+        description: Independently reviewed production runtime tree digest
+        required: true
         type: string
       beta_revision:
-        description: Optional exact verified staging beta SHA; fail if it changes before deployment
-        required: false
+        description: Independently reviewed staging beta SHA
+        required: true
+        type: string
+      beta_tree_sha256:
+        description: Independently reviewed staging beta runtime tree digest
+        required: true
         type: string
       target:
         description: Deployment target
@@ -49,6 +61,16 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+      - name: Admit exact reviewed Showcase revision
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          APPROVED_SHOWCASE_SHA: ${{ inputs.approved_showcase_sha }}
+        shell: bash
+        run: |
+          test "$GITHUB_ACTOR" = AyobamiH
+          [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - run: npm run verify
       - run: node --check public/app.js
       - run: node --check scripts/smoke-deployment.mjs
@@ -65,6 +87,11 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: 6ddcbcb8474f1a7e460b2f0aabec0e2f
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER_SEND_METRICS: "false"
+      POSTSTEWARD_DISTRIBUTION_MODE: ${{ github.event_name == 'workflow_dispatch' && 'reviewed' || 'preserve' }}
+      POSTSTEWARD_RELEASE_REVISION: ${{ inputs.runtime_revision }}
+      POSTSTEWARD_RELEASE_TREE: ${{ inputs.runtime_tree_sha256 }}
+      POSTSTEWARD_BETA_REVISION: ${{ inputs.beta_revision }}
+      POSTSTEWARD_BETA_TREE: ${{ inputs.beta_tree_sha256 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -72,6 +99,16 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+      - name: Admit exact reviewed Showcase revision
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          APPROVED_SHOWCASE_SHA: ${{ inputs.approved_showcase_sha }}
+        shell: bash
+        run: |
+          test "$GITHUB_ACTOR" = AyobamiH
+          [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Check deployment credential
         id: credentials
@@ -108,11 +145,9 @@ jobs:
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
       - name: Publish canonical runtime distribution assets
+        id: distribution
         if: steps.credentials.outputs.ready == 'true'
-        env:
-          POSTSTEWARD_RELEASE_REVISION: ${{ inputs.runtime_revision }}
-          POSTSTEWARD_BETA_REVISION: ${{ inputs.beta_revision }}
-        run: node scripts/sync-runtime-release.mjs
+        run: node scripts/sync-runtime-release.mjs prepare
 
       - name: Verify prepared distribution
         if: steps.credentials.outputs.ready == 'true'
@@ -124,7 +159,21 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         env:
           WRANGLER_CONFIG: ${{ steps.target.outputs.config }}
-        run: npx --yes wrangler@4.130.0 deploy --config "$WRANGLER_CONFIG"
+          POSTSTEWARD_PREPARED_INSTALLER_SHA: ${{ steps.distribution.outputs.installer_sha }}
+          POSTSTEWARD_PREPARED_STABLE_SHA: ${{ steps.distribution.outputs.stable_manifest_sha }}
+          POSTSTEWARD_PREPARED_BETA_SHA: ${{ steps.distribution.outputs.beta_manifest_sha }}
+        run: |
+          node scripts/sync-runtime-release.mjs admit
+          npx --yes wrangler@4.130.0 deploy --config "$WRANGLER_CONFIG"
+
+      - name: Verify exact published distribution snapshot
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          SHOWCASE_ORIGINS: ${{ steps.target.outputs.origins }}
+          POSTSTEWARD_PREPARED_INSTALLER_SHA: ${{ steps.distribution.outputs.installer_sha }}
+          POSTSTEWARD_PREPARED_STABLE_SHA: ${{ steps.distribution.outputs.stable_manifest_sha }}
+          POSTSTEWARD_PREPARED_BETA_SHA: ${{ steps.distribution.outputs.beta_manifest_sha }}
+        run: node scripts/sync-runtime-release.mjs confirm
 
       - name: Verify hosted deployment
         if: steps.credentials.outputs.ready == 'true'

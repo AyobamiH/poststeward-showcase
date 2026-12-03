@@ -15,6 +15,11 @@ jobs:
     if: github.repository == 'AyobamiH/poststeward-showcase' && github.ref == 'refs/heads/main'
     runs-on: poststeward-showcase
     timeout-minutes: 22
+    env:
+      POSTSTEWARD_RELEASE_REVISION: ${{ vars.POSTSTEWARD_REVIEWED_STABLE_SHA }}
+      POSTSTEWARD_RELEASE_TREE: ${{ vars.POSTSTEWARD_REVIEWED_STABLE_TREE }}
+      POSTSTEWARD_BETA_REVISION: ${{ vars.POSTSTEWARD_REVIEWED_BETA_SHA }}
+      POSTSTEWARD_BETA_TREE: ${{ vars.POSTSTEWARD_REVIEWED_BETA_TREE }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -37,8 +42,10 @@ jobs:
           echo '::error::Public beta drift detected. Protected deployment requires a separate authorised release; scheduled reconciliation cannot dispatch or promote.'
           exit 1
       - name: Confirm exact public channel bytes
+        id: confirm
         run: node scripts/distribution-reconcile.mjs confirm
-      - name: Resolve prior drift incident only after convergence
+      - name: Resolve prior drift incident only after reviewed convergence
+        if: steps.confirm.outputs.reviewed == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/github-release-control.mjs resolve
