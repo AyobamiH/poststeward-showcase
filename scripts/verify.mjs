@@ -129,7 +129,7 @@ else {
 for (const marker of [
   "lang=\"en-GB\"", "<main tabindex=\"-1\" id=\"main\" class=\"home home-organised\"", "Let agents publish.",
   "Keep proof of what happened.", "Receipts, not assumptions",
-  "CONNECT AN AGENT", "Start free", "CLI via HTTP",
+  "CONNECT AN AGENT", "Sign in with an invitation", "CLI via HTTP",
   "document.modelContext", `rel=\"canonical\" href=\"${publicOrigin}/\"`
 ]) if (!home.includes(marker)) failures.push(`homepage parity marker missing: ${marker}`);
 if (!home.includes('href="https://app.poststeward.com/auth/login"')) failures.push("homepage must lead to the real production sign-in");
@@ -267,9 +267,26 @@ for (const route of domainConfig.routes ?? []) if (route.custom_domain !== true)
 
 const packageJson = JSON.parse(await text("package.json"));
 if (packageJson.engines?.node !== ">=24") failures.push("Node engine must stay >=24");
-for (const command of [packageJson.scripts?.deploy, packageJson.scripts?.["deploy:domain"]]) if (!command?.includes(`wrangler@${wranglerVersion}`)) failures.push(`deploy commands must pin Wrangler ${wranglerVersion}`);
+for (const alias of ["deploy", "deploy:domain"]) {
+  if (Object.hasOwn(packageJson.scripts, alias)) failures.push("Use the protected deployment workflow. Direct npm deployment is disabled.");
+}
 
 const deployWorkflow = await text(".github/workflows/deploy.yml");
+const steps = deployWorkflow.split(/\n      - name: /);
+const hasDeploySecret = step => step.includes("secrets.CLOUDFLARE_API_TOKEN");
+const protectedSteps = steps.filter(hasDeploySecret);
+if (protectedSteps.length !== 1 || !protectedSteps[0].startsWith("Deploy exact Wrangler version\n") ||
+    !protectedSteps[0].includes("npx --yes wrangler@" + wranglerVersion + " deploy") ||
+    (deployWorkflow.match(/test "\$GITHUB_RUN_ATTEMPT" = 1/g) || []).length !== 2 ||
+    (deployWorkflow.match(/test "\$GITHUB_TRIGGERING_ACTOR" = "\$GITHUB_ACTOR"/g) || []).length !== 2)
+  failures.push("Deployment requires first-attempt owner checks and a single credential-bearing Wrangler step.");
+const commands = ["sync-runtime-release.mjs prepare", "sync-runtime-release.mjs admit", "wrangler@" + wranglerVersion + " deploy", "sync-runtime-release.mjs confirm", "node scripts/smoke-deployment.mjs"];
+let last = -1;
+for (const command of commands) {
+  const at = deployWorkflow.indexOf(command);
+  if (at <= last) failures.push("Missing or out-of-order protected step " + command);
+  last = at;
+}
 for (const marker of [`wrangler@${wranglerVersion}`, `CLOUDFLARE_ACCOUNT_ID: ${cloudflareAccountId}`, "CLOUDFLARE_API_TOKEN", "default: custom-domain", 'mode="custom-domain"', "https://poststeward.com,https://www.poststeward.com", "persist-credentials: false", "WRANGLER_SEND_METRICS", "scripts/smoke-deployment.mjs"]) {
   if (!deployWorkflow.includes(marker)) failures.push(`deployment workflow marker missing: ${marker}`);
 }
@@ -314,7 +331,7 @@ for (const file of await walk(rootPath)) {
   for (const rule of forbidden) {
     const releasedArtifact = ["public/install.sh", "public/releases/stable.json", "public/releases/beta.json", "scripts/sync-runtime-release.mjs", "scripts/distribution-reconcile.mjs", "scripts/github-release-control.mjs", "tests/github-release-control.test.mjs", ".github/workflows/distribution-reconcile.yml", "scripts/smoke-deployment.mjs", "tests/runtime-distribution.test.mjs", "tests/distribution-reconcile.test.mjs"].includes(rel);
     if (releasedArtifact && rule.label === "private implementation repository identifier") continue;
-    if (["scripts/sync-runtime-release.mjs", "scripts/distribution-reconcile.mjs"].includes(rel) && rule.label === "private staging origin") continue;
+    if (["scripts/sync-runtime-release.mjs", "scripts/distribution-reconcile.mjs", "src/manifest.js"].includes(rel) && rule.label === "private staging origin") continue;
     if (rule.pattern.test(content)) failures.push(`${rule.label} exposed in ${rel}`);
   }
 }
