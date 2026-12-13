@@ -21,13 +21,14 @@ Use a dedicated, least-privilege token for this launch Worker. Do not reuse unre
 
 ## CI behaviour
 
-On a deployment-relevant push to `main`:
+Only the first run by the original owner on main may deploy. A site push may preserve the current distribution when both domains already serve the exact reviewed bytes. The protected workflow is the sole deployment entrypoint.
 
-1. the repository-scoped, isolated `poststeward-showcase` runner accepts the trusted main job, then checkout uses a pinned action SHA with persisted Git credentials disabled;
-2. Node 24 runs the repository verifier;
-3. browser JavaScript and the hosted smoke verifier receive syntax checks;
-4. exact Wrangler `4.130.0` deploys `wrangler.domain.jsonc`;
-5. hosted acceptance independently exercises both production hostnames.
+1. The isolated runner checks out the expected commit with persisted credentials off.
+2. Node 24 checks the site, scripts and distribution contract.
+3. Preparation reads both application releases and the installer pinned to the production commit.
+4. Admission compares the prepared hashes with both live origins again. Any drift stops publication.
+5. Only the Wrangler 4.130.0 step receives the Cloudflare deployment token.
+6. Confirmation rechecks origin health and compares published bytes. Smoke checks run against both public hosts.
 
 Hosted acceptance requires:
 
@@ -63,33 +64,18 @@ verified PostSteward Node 24 runner and egress images, pinned to their installed
 image IDs. Its service, network, containers and repository registration are
 separate from the product release and monitoring runners.
 
-For an app release refresh, dispatch `Deploy showcase` on reviewed `main` with
-`runtime_revision` equal to the accepted app production SHA and `target` equal
-to `custom-domain`. The existing preparation script compares app health, stable
-and beta manifests, immutable installer source and deployed installer bytes
-before preparing assets. The subsequent verifier and both-hostname smoke checks
-remain required. Routine main pushes retain their existing deployment behaviour.
+For a reviewed release, dispatch Deploy showcase once from main. Select the custom-domain target. Supply the approved Showcase SHA, production and beta revisions and their respective runtime tree SHA-256 values. Recheck approval before any new dispatch after a failure.
 
-## Automatic beta distribution reconciliation
+## Scheduled reconciliation
 
-`distribution-reconcile.yml` runs every three hours and can be dispatched manually. It checks
-staging beta against both public hostnames **byte-for-byte** while requiring the public stable
-manifest to match production and all four installers to match. A healthy staging deployment
-alone does not authorise promotion: if beta differs, the job requires successful source PR
-checks on the exact merged staging SHA, performs a clean isolated beta installation from the
-staging channel (including the installer's runtime-tree digest verification, version and JSON
-help smoke), and dispatches the existing `showcase`-environment-protected `deploy.yml`.
-The dispatch pins both the accepted production stable SHA and the independently checked beta
-SHA. If staging changes between preflight and deployment, preparation fails closed.
+The three-hourly reconciliation workflow checks distribution drift. It cannot dispatch a release. On a mismatch, investigate the persistent distribution issue, recover the affected origin and obtain review for a new release. Preserve mode refuses changed or expired assets. Confirm both domains and a clean isolated installation after promotion.
 
-The reconciliation job waits for both public hosts to converge, then independently rechecks
-stable, beta and installer bytes. A failed or incomplete run opens or updates the persistent
-GitHub issue **Distribution reconciliation failed**; only confirmed convergence closes it.
-No failed source checks are waived, no production stable promotion occurs, and no provider
-publishing or customer pairing is part of this workflow. A queued workflow is not proof of a
-successful deployment. GitHub schedule execution depends on the repository's Actions scheduler and the
-owner-operated isolated runner. GitHub-hosted jobs are currently blocked by account
-billing, so this controller does not use them. The controller uses the GitHub REST API
-through its scoped Actions token, not an uninstalled `gh` executable. A separate
-host-side heartbeat/runner watch is needed to detect missed schedules while the
-runner itself is disconnected; a workflow cannot alert when it never starts.
+Check the actual run history separately for missing slots. A scheduled workflow cannot report its own absence. Keep the existing isolated runner and the independent host watch. Do not infer scheduler health from matching manifests.
+
+## Automatic release metadata maintenance
+
+The application checks each environment on its existing hourly clock. Seven days before expiry it can refresh the two dates of the approved channel for a further 30 days. A customer request never renews anything. The protected Showcase snapshot fixes all non-date fields, including the archive, installer release, runtime digest and Git tree. Both public domains read the same application record. A different revision stays outside distribution until reviewed. An expired response, invalid date, redirect or inconsistent identity fails closed.
+
+The existing scheduled confirmation and independent host clock fail if either channel reaches five days remaining. Keep the host copy of the reconciliation script in sync at rollout. Inspect the persistent incident and the source Worker alert if this happens. Resolve drift at its source. Do not edit expiry dates, repoint the channel or dispatch a deployment from a scheduled check.
+
+Deploy this reader under the existing protected site workflow. The source Workers must have the freshness migration and code, with fresh channel builds admitted through the existing release process. Verify the first real scheduled renewal, exact public equality and clean installs. Legacy deployments cannot renew themselves. If a channel already expired, recover through a newly reviewed release.

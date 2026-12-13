@@ -51,7 +51,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'AyobamiH/poststeward-showcase' && github.ref == 'refs/heads/main'
+    if: github.repository == 'AyobamiH/poststeward-showcase' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'AyobamiH' && github.triggering_actor == github.actor && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: poststeward-showcase
     timeout-minutes: 5
     steps:
@@ -62,22 +62,30 @@ jobs:
         with:
           node-version: 24
       - name: Admit exact reviewed Showcase revision
-        if: github.event_name == 'workflow_dispatch'
         env:
           APPROVED_SHOWCASE_SHA: ${{ inputs.approved_showcase_sha }}
         shell: bash
         run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
           test "$GITHUB_ACTOR" = AyobamiH
-          [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
-          test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+          test "$GITHUB_TRIGGERING_ACTOR" = "$GITHUB_ACTOR"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch)
+              [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+              test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+              ;;
+            push) test -z "$APPROVED_SHOWCASE_SHA" ;;
+            *) exit 1 ;;
+          esac
       - run: npm run verify
       - run: node --check public/app.js
       - run: node --check scripts/smoke-deployment.mjs
 
   deploy:
     needs: verify
-    if: github.repository == 'AyobamiH/poststeward-showcase' && github.ref == 'refs/heads/main'
+    if: github.repository == 'AyobamiH/poststeward-showcase' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && github.actor == 'AyobamiH' && github.triggering_actor == github.actor && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: poststeward-showcase
     timeout-minutes: 10
     environment: showcase
@@ -85,7 +93,6 @@ jobs:
       # Account IDs are non-secret Cloudflare identifiers. Authentication remains
       # isolated to the dedicated environment secret below.
       CLOUDFLARE_ACCOUNT_ID: 6ddcbcb8474f1a7e460b2f0aabec0e2f
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       WRANGLER_SEND_METRICS: "false"
       POSTSTEWARD_DISTRIBUTION_MODE: ${{ github.event_name == 'workflow_dispatch' && 'reviewed' || 'preserve' }}
       POSTSTEWARD_RELEASE_REVISION: ${{ inputs.runtime_revision }}
@@ -100,30 +107,25 @@ jobs:
         with:
           node-version: 24
       - name: Admit exact reviewed Showcase revision
-        if: github.event_name == 'workflow_dispatch'
         env:
           APPROVED_SHOWCASE_SHA: ${{ inputs.approved_showcase_sha }}
         shell: bash
         run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
           test "$GITHUB_ACTOR" = AyobamiH
-          [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
-          test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+          test "$GITHUB_TRIGGERING_ACTOR" = "$GITHUB_ACTOR"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-
-      - name: Check deployment credential
-        id: credentials
-        shell: bash
-        run: |
-          if [[ -n "$CLOUDFLARE_API_TOKEN" ]]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::error::Dedicated showcase deployment credential is unavailable."
-            exit 1
-          fi
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch)
+              [[ "$APPROVED_SHOWCASE_SHA" =~ ^[a-f0-9]{40}$ ]]
+              test "$APPROVED_SHOWCASE_SHA" = "$GITHUB_SHA"
+              ;;
+            push) test -z "$APPROVED_SHOWCASE_SHA" ;;
+            *) exit 1 ;;
+          esac
 
       - name: Select deployment target
-        if: steps.credentials.outputs.ready == 'true'
         id: target
         shell: bash
         env:
@@ -146,28 +148,29 @@ jobs:
 
       - name: Publish canonical runtime distribution assets
         id: distribution
-        if: steps.credentials.outputs.ready == 'true'
         run: node scripts/sync-runtime-release.mjs prepare
 
       - name: Verify prepared distribution
-        if: steps.credentials.outputs.ready == 'true'
         env:
           SHOWCASE_REQUIRE_DISTRIBUTION: "true"
         run: npm run verify
 
-      - name: Deploy exact Wrangler version
-        if: steps.credentials.outputs.ready == 'true'
+      - name: Recheck prepared release against both live applications
         env:
-          WRANGLER_CONFIG: ${{ steps.target.outputs.config }}
           POSTSTEWARD_PREPARED_INSTALLER_SHA: ${{ steps.distribution.outputs.installer_sha }}
           POSTSTEWARD_PREPARED_STABLE_SHA: ${{ steps.distribution.outputs.stable_manifest_sha }}
           POSTSTEWARD_PREPARED_BETA_SHA: ${{ steps.distribution.outputs.beta_manifest_sha }}
+        run: node scripts/sync-runtime-release.mjs admit
+
+      - name: Deploy exact Wrangler version
+        env:
+          WRANGLER_CONFIG: ${{ steps.target.outputs.config }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          node scripts/sync-runtime-release.mjs admit
+          test -n "$CLOUDFLARE_API_TOKEN"
           npx --yes wrangler@4.130.0 deploy --config "$WRANGLER_CONFIG"
 
       - name: Verify exact published distribution snapshot
-        if: steps.credentials.outputs.ready == 'true'
         env:
           SHOWCASE_ORIGINS: ${{ steps.target.outputs.origins }}
           POSTSTEWARD_PREPARED_INSTALLER_SHA: ${{ steps.distribution.outputs.installer_sha }}
@@ -176,7 +179,6 @@ jobs:
         run: node scripts/sync-runtime-release.mjs confirm
 
       - name: Verify hosted deployment
-        if: steps.credentials.outputs.ready == 'true'
         env:
           SHOWCASE_ORIGINS: ${{ steps.target.outputs.origins }}
         run: node scripts/smoke-deployment.mjs

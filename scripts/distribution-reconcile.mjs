@@ -71,10 +71,15 @@ export async function readDistributionSnapshot({ send = fetch, reviewed } = {}) 
   if (reviewed && (reviewed.stable !== stable.revision || reviewed.stableTree !== stable.runtime_tree_sha256 ||
       reviewed.beta !== beta.revision || reviewed.betaTree !== beta.runtime_tree_sha256))
     throw new Error('Distribution differs from independently reviewed release identity');
-  const report = { drift, beta: beta.revision, stable: stable.revision, betaDigest: digest(sourceBeta),
+  const report = { earliestExpiry: Math.min(Date.parse(stable.expires_at), Date.parse(beta.expires_at)), drift, beta: beta.revision, stable: stable.revision, betaDigest: digest(sourceBeta),
     betaTree: beta.runtime_tree_sha256, stableTree: stable.runtime_tree_sha256,
     installerDigest: digest(publicInstaller), reviewed: Boolean(reviewed) };
   return { report, betaBytes: sourceBeta, installerBytes: publicInstaller };
+}
+
+export function requireRenewalMargin(report, now = Date.now()) {
+  if (!Number.isSafeInteger(report.earliestExpiry) || report.earliestExpiry <= now + 5 * 86400000)
+    throw Error("Channel renewal overdue. Check hourly release freshness and both public hosts.");
 }
 
 export async function inspectDistribution(options = {}) {
@@ -148,6 +153,7 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   if (!['inspect', 'confirm', 'verify'].includes(mode)) throw new Error('Unknown reconciliation mode');
   const snapshot = await readDistributionSnapshot({ reviewed: reviewedDistribution() });
   const result = snapshot.report;
+  if (mode === 'confirm') requireRenewalMargin(result);
   if (mode === 'confirm' && result.drift) throw new Error('Public beta still differs from staging');
   if (mode === 'verify' && result.drift) await verifyBetaInstall({ snapshot });
   console.log('DISTRIBUTION_RECONCILE ' + JSON.stringify(result));

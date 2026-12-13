@@ -80,6 +80,12 @@ test("admission and confirmation bind exact prepared bytes and both public hosts
     const args={send:fixture(),output,mode:"reviewed",pins,expectedHashes:result,origins};
     await verifyPreparedDistribution(args);
     await verifyPreparedDistribution({...args,confirm:true});
+    for (const confirm of [false,true]) {
+      for (const change of [{healthRevision:"c".repeat(40)}, {installer:"replacement"},
+          {betaManifest:{generated_at:"changed"}}, {stableManifest:{generated_at:"changed"}}]) {
+        await assert.rejects(verifyPreparedDistribution({...args,confirm,send:fixture(change)}));
+      }
+    }
     const wrongWWW=async url=>String(url)==="https://www.poststeward.com/install.sh"?new Response("changed"):fixture()(url);
     await assert.rejects(verifyPreparedDistribution({...args,send:wrongWWW,confirm:true}),/www.poststeward.com/);
     await writeFile(join(root,"install.sh"),installer+"# tampered");

@@ -87,25 +87,7 @@ async function readPrepared(output) {
   return assets;
 }
 
-export async function verifyPreparedDistribution({ send = fetch, output = defaultOutput,
-  mode, pins, expectedHashes, origins, confirm = false } = {}) {
-  const assets = await readPrepared(output);
-  assertPins(assets, mode, pins);
-  const actual = hashes(assets);
-  if (!expectedHashes || Object.entries(actual).some(([name, value]) => expectedHashes[name] !== value))
-    throw new Error("Prepared distribution bytes changed after admission");
-  if (confirm) await comparePublished(assets, origins, send);
-  else if (mode === "preserve") await comparePublished(assets, publicOrigins, send);
-  return actual;
-}
-
-export async function syncRuntimeRelease({ send = fetch, output = defaultOutput,
-  expected = process.env.POSTSTEWARD_RELEASE_REVISION, expectedBeta = process.env.POSTSTEWARD_BETA_REVISION,
-  expectedTree = process.env.POSTSTEWARD_RELEASE_TREE, expectedBetaTree = process.env.POSTSTEWARD_BETA_TREE,
-  mode = process.env.POSTSTEWARD_DISTRIBUTION_MODE || "reviewed" } = {}) {
-  const pins = pinsFrom({ expected, expectedBeta, expectedTree, expectedBetaTree });
-  if (mode === "reviewed" && !pins) throw new Error("Independently reviewed revisions and runtime digests are required");
-  if (!["reviewed", "preserve"].includes(mode)) throw new Error("Unknown distribution admission mode");
+async function readApplicationSources(send) {
   const get = url => getBytes(send, url);
   const health = JSON.parse((await get(app + "/health")).toString("utf8"));
   const assets = {};
@@ -119,7 +101,6 @@ export async function syncRuntimeRelease({ send = fetch, output = defaultOutput,
       throw new Error(`${channel} metadata does not match its live release`);
     manifests.push(manifest);
   }
-  assertPins(assets, mode, pins);
   const revision = manifests[0].revision;
   const source = JSON.parse((await get(`https://api.github.com/repos/${repository}/contents/public/install.sh?ref=${revision}`)).toString("utf8"));
   if (source.encoding !== "base64" || source.type !== "file") throw new Error("Canonical installer source is unavailable");
@@ -130,6 +111,34 @@ export async function syncRuntimeRelease({ send = fetch, output = defaultOutput,
     throw new Error("Canonical installer identity is invalid");
   if (!(await get(app + "/install.sh")).equals(installer)) throw new Error("Deployed installer differs from the canonical release");
   assets["install.sh"] = installer;
+  return {assets, manifests, revision};
+}
+
+export async function verifyPreparedDistribution({ send = fetch, output = defaultOutput,
+  mode, pins, expectedHashes, origins, confirm = false } = {}) {
+  const assets = await readPrepared(output);
+  assertPins(assets, mode, pins);
+  const actual = hashes(assets);
+  if (!expectedHashes || Object.entries(actual).some(([name, value]) => expectedHashes[name] !== value))
+    throw new Error("Prepared distribution bytes changed after admission");
+  const {assets: live} = await readApplicationSources(send);
+  for (const [path, bytes] of Object.entries(assets)) {
+    if (!bytes.equals(live[path])) throw new Error("Live application changed after preparation: " + path);
+  }
+  if (confirm) await comparePublished(assets, origins, send);
+  else if (mode === "preserve") await comparePublished(assets, publicOrigins, send);
+  return actual;
+}
+
+export async function syncRuntimeRelease({ send = fetch, output = defaultOutput,
+  expected = process.env.POSTSTEWARD_RELEASE_REVISION, expectedBeta = process.env.POSTSTEWARD_BETA_REVISION,
+  expectedTree = process.env.POSTSTEWARD_RELEASE_TREE, expectedBetaTree = process.env.POSTSTEWARD_BETA_TREE,
+  mode = process.env.POSTSTEWARD_DISTRIBUTION_MODE || "reviewed" } = {}) {
+  const pins = pinsFrom({ expected, expectedBeta, expectedTree, expectedBetaTree });
+  if (mode === "reviewed" && !pins) throw new Error("Independently reviewed revisions and runtime digests are required");
+  if (!["reviewed", "preserve"].includes(mode)) throw new Error("Unknown distribution admission mode");
+  const {assets, manifests, revision} = await readApplicationSources(send);
+  assertPins(assets, mode, pins);
   // Site-only pushes may retain already published bytes, never silently promote
   // a different runtime identity. New identities require independently reviewed pins.
   if (mode === "preserve") await comparePublished(assets, publicOrigins, send);
