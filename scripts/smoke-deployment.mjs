@@ -73,7 +73,7 @@ export async function verifyOrigin(origin, { send = fetch, wait = sleep, attempt
     try {
       const root = await getText(origin, "/");
       for (const header of requiredHeaders) if (!root.response.headers.get(header)) throw new Error(`root missing ${header}`);
-      for (const marker of ["Let agents publish.", "Keep proof of what happened.", "Sign in with an invitation", 'href="https://app.poststeward.com/auth/login"', '<link rel="canonical" href="https://poststeward.com/"']) if (!root.body.includes(marker)) throw new Error(`root HTML missing marker: ${marker}`);
+      for (const marker of ["Let agents publish.", "Keep proof of what happened.", "Sign in with Google", "PROFESSIONAL", "AUTONOMOUS", "£12 <span>per workspace per month", "£29 <span>per workspace per month", "websites-design-factory-on-the-web.com", "TAILWAGGINGWEBDESIGN", 'href="https://app.poststeward.com/auth/login"', '<link rel="canonical" href="https://poststeward.com/"']) if (!root.body.includes(marker)) throw new Error(`root HTML missing marker: ${marker}`);
 
       const graphText = root.body.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
       if (!graphText) throw new Error("root missing structured application metadata");
