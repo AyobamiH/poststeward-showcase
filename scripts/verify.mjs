@@ -129,7 +129,7 @@ else {
 for (const marker of [
   "lang=\"en-GB\"", "<main tabindex=\"-1\" id=\"main\" class=\"home home-organised\"", "Let agents publish.",
   "Keep proof of what happened.", "Receipts, not assumptions",
-  "CONNECT AN AGENT", "Sign in with an invitation", "CLI via HTTP",
+  "CONNECT AN AGENT", "Sign in with Google", "PROFESSIONAL", "AUTONOMOUS", "£12 <span>per workspace per month", "£29 <span>per workspace per month", "websites-design-factory-on-the-web.com", "TAILWAGGINGWEBDESIGN", "CLI via HTTP",
   "document.modelContext", `rel=\"canonical\" href=\"${publicOrigin}/\"`
 ]) if (!home.includes(marker)) failures.push(`homepage parity marker missing: ${marker}`);
 if (!home.includes('href="https://app.poststeward.com/auth/login"')) failures.push("homepage must lead to the real production sign-in");
