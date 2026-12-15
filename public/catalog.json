@@ -42,7 +42,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "autonomy_list",
@@ -66,7 +67,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "autonomy_configure",
@@ -253,7 +255,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "autonomy_pause",
@@ -297,7 +300,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "model_status",
@@ -321,7 +325,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "model_connect",
@@ -557,7 +562,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "model_disconnect",
@@ -592,7 +598,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparations_list",
@@ -616,7 +623,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_export",
@@ -652,7 +660,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_archive",
@@ -708,7 +717,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_project_put",
@@ -773,7 +783,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_create",
@@ -931,7 +942,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_edit",
@@ -1113,7 +1125,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_regenerate",
@@ -1224,7 +1237,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_reject",
@@ -1274,7 +1288,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "preparation_approve",
@@ -1330,7 +1345,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "workspace_status",
@@ -1354,7 +1370,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "publishing_capabilities",
@@ -1378,7 +1395,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "accounts_list",
@@ -1402,7 +1420,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "account_disconnect",
@@ -1446,7 +1465,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "project_put",
@@ -1511,7 +1531,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "projects_list",
@@ -1535,7 +1556,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "campaign_create",
@@ -1596,7 +1618,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "campaign_get",
@@ -1632,7 +1655,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "campaign_validate",
@@ -1668,7 +1692,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "publish_now",
@@ -1712,7 +1737,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "schedule_create",
@@ -1768,7 +1794,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "schedule_cancel",
@@ -1812,7 +1839,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "delivery_approve",
@@ -1856,7 +1884,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "delivery_reject",
@@ -1900,7 +1929,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "schedule_replace",
@@ -1964,7 +1994,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "receipt_get",
@@ -2000,7 +2031,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "receipt_recheck",
@@ -2043,7 +2075,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "receipts_list",
@@ -2082,7 +2115,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "workspace_export",
@@ -2106,7 +2140,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "metrics_capture",
@@ -2149,7 +2184,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "publishing_pause",
@@ -2190,7 +2226,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "automation_configure",
@@ -2301,7 +2338,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "engagement_inspect",
@@ -2325,7 +2363,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "automation_inspect",
@@ -2349,7 +2388,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "automation_preview",
@@ -2385,7 +2425,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "automation_enable",
@@ -2429,7 +2470,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "automation_pause",
@@ -2473,7 +2515,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "billing_status",
@@ -2497,7 +2540,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "billing_quote",
@@ -2524,6 +2568,13 @@
             "pass"
           ]
         },
+        "plan": {
+          "type": "string",
+          "enum": [
+            "professional",
+            "autonomous"
+          ]
+        },
         "idempotencyKey": {
           "type": "string",
           "minLength": 8,
@@ -2541,7 +2592,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "billing_checkout",
@@ -2584,7 +2636,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "billing_portal",
@@ -2619,7 +2672,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "runtime_inspect",
@@ -2665,7 +2719,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "runtime_schedule_create",
@@ -2729,7 +2784,8 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "runtime_schedule_cancel",
@@ -2770,7 +2826,8 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   },
   {
     "name": "runtime_command_get",
@@ -2805,6 +2862,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    }
+    },
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
   }
 ]
