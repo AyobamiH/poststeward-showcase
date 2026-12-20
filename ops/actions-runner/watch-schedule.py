@@ -20,7 +20,7 @@ STATE_PATH = Path.home() / ".local/state/poststeward-showcase/schedule-watch-las
 READBACK_SCRIPT = Path.home() / ".local/share/poststeward-showcase-runner/distribution-reconcile.mjs"
 CATALOGUE_READBACK_SCRIPT = Path.home() / ".local/share/poststeward-showcase-runner/scripts/verify-live-operation-contract.mjs"
 CATALOGUE_CHECKER_SHA256 = "ad184abc5726eae621f4f89e39c46b69d5a104f0ebfc918f008ac46720d60b22"
-CATALOGUE_SNAPSHOT_SHA256 = "698bdb20fad912ad25f998984dedd980b4a4510f6b23ff7b00b64640cf2886c6"
+CATALOGUE_SNAPSHOT_SHA256 = "086c738a0deae1420d663c8c7ccdd50d0f16cfee880efb19d9dd6fbbc1d5cfa6"
 REVISION = re.compile(r"^[0-9a-f]{40}$")
 
 

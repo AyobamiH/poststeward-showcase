@@ -6,7 +6,13 @@
   "transports": {
     "remoteMcp": {
       "endpointTemplate": "<POSTSTEWARD_SERVICE_ORIGIN>/mcp",
-      "auth": "Authorization: Bearer <agent token>"
+      "auth": "Authorization: Bearer <agent token>",
+      "chatgpt": {
+        "endpoint": "https://app.poststeward.com/mcp",
+        "auth": "OAuth",
+        "setup": "https://app.poststeward.com/chatgpt-setup",
+        "scope": "Limited producer tools, subject to the workspace grant and project policy"
+      }
     },
     "http": {
       "endpointTemplate": "<POSTSTEWARD_SERVICE_ORIGIN>/api/operations/{operation}",
@@ -22,7 +28,7 @@
       "registration": "same scoped operation catalogue"
     }
   },
-  "operationCount": 51,
+  "operationCount": 52,
   "operations": [
     {
       "name": "autonomy_request",
@@ -31,6 +37,15 @@
       "effects": [
         "STATE_WRITE",
         "FINANCIAL_EFFECT",
+        "FUTURE_CONSEQUENCE"
+      ]
+    },
+    {
+      "name": "autonomy_submit",
+      "scope": "campaign:write",
+      "tier": "advanced",
+      "effects": [
+        "STATE_WRITE",
         "FUTURE_CONSEQUENCE"
       ]
     },

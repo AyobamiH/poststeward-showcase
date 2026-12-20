@@ -8,6 +8,9 @@ poststeward.com is documentation and UI showcase only. It does not accept provid
 
 ## Documentation
 
+- [Connect ChatGPT with OAuth](https://app.poststeward.com/chatgpt-setup)
+- [External producer cycle](https://poststeward.com/agent-guide/#external-producer)
+- [Live operation catalogue](https://app.poststeward.com/help.json)
 - [Agent guide, HTML](https://poststeward.com/agent-guide/)
 - [Agent guide, Markdown](https://poststeward.com/agent-guide.md)
 - [Rules of engagement](https://poststeward.com/agents.txt)
@@ -20,12 +23,14 @@ poststeward.com is documentation and UI showcase only. It does not accept provid
 
 ## Agent transports
 
-- Remote MCP: `<POSTSTEWARD_SERVICE_ORIGIN>/mcp` with `Authorization: Bearer <agent token>`.
-- HTTP: `POST <POSTSTEWARD_SERVICE_ORIGIN>/api/operations/{operation}`.
+- ChatGPT uses `https://app.poststeward.com/mcp` with OAuth and CIMD. Verify the workspace before granting consent. Never paste a token into chat.
+- Remote MCP clients that support Bearer authentication use `https://app.poststeward.com/mcp` with `Authorization: Bearer <agent token>`.
+- HTTP: `POST https://app.poststeward.com/api/operations/{operation}`.
 - CLI: shell/cURL calls use the HTTP operation surface.
 - WebMCP: a connected workspace registers the same scoped catalogue through `document.modelContext` in a supported browser.
 
 ## Plans
 
-Free: publishing, explicit scheduling, routing, receipts, on-demand metrics and all agent transports.
-Advanced: configured GBP price/workspace/month for source monitoring, replenishment, rolling allocation, spacing controls and scheduled metrics.
+The free preview uses sample data. Professional (£12 per workspace per month) supports reviewed publishing and explicit scheduling. Autonomous (£29 per workspace per month) adds recurring work under owner-approved limits. Check `workspace_status` and provider funding.
+
+For a hosted external producer, inspect `autonomy_list`, request stock with `autonomy_request`, read `preparation_export` and send evidence-backed drafts with `autonomy_submit`. This can cause publication. Inspect receipts for `published_verified`. PostSteward schedules admitted work. The external agent must run again to replenish stock. Connecting does not wake a closed chat.

@@ -29,6 +29,7 @@
               "type": "string",
               "enum": [
                 "autonomy_request",
+                "autonomy_submit",
                 "autonomy_list",
                 "autonomy_configure",
                 "autonomy_pause",

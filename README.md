@@ -19,9 +19,9 @@ The public launch surface preserves the actual agent contract:
 - publish-now and explicit schedules;
 - durable delivery receipts and provider readback states;
 - scoped agent grants;
-- Advanced continuing operation for reviewed source monitoring and spaced allocation.
+- Autonomous publishing with a named producer, monitored sources, explicit limits and provider receipts.
 
-The agent guide, Markdown guide, `agents.txt`, `llms.txt`, `mcp.json`, help metadata, OpenAPI and operation reference describe one 50-operation contract.
+The agent guide, Markdown guide, `agents.txt`, `llms.txt`, `mcp.json`, help metadata, OpenAPI and operation reference describe one 52-operation contract.
 
 ## Production entry points and optional demo
 
@@ -29,7 +29,7 @@ The agent guide, Markdown guide, `agents.txt`, `llms.txt`, `mcp.json`, help meta
 
 Homepage and onboarding copy describe the real product. Executable HTML examples use `https://app.poststeward.com`. The homepage links to the live application operation reference and help for the complete runtime catalogue; legacy static machine files remain documentation-only.
 
-The optional workspace demo at `/workspace/` uses sample records and inert controls and directs users to sign in for real work. It is not the primary workspace journey. Advanced is shown as coming soon.
+The optional workspace demo at `/workspace/` uses sample records and inert controls and directs users to sign in for real work. It is not the primary workspace journey. The free sample uses preview data. Professional and Autonomous are paid workspace plans. Confirm prices at https://app.poststeward.com/plans.json.
 
 ## Public routes
 
@@ -40,7 +40,7 @@ The optional workspace demo at `/workspace/` uses sample records and inert contr
 - `/agent-guide.md` — Markdown manual
 - `/agents.txt` — autonomous-caller rules
 - `/llms.txt` — LLM discovery index
-- `/mcp.json` — transport and 50-operation metadata
+- `/mcp.json` — transport and 52-operation metadata
 - `/help.json` — machine-readable help summary
 - `/openapi.json` — generic HTTP operation contract
 - `/docs/operations.md` — operation reference
