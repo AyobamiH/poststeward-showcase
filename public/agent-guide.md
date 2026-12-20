@@ -152,7 +152,7 @@ All mutations require an `idempotencyKey`; retry transport with the same key and
 - 100 active schedules per workspace.
 - Provider API charges are separate; there are no automatic overage charges.
 - Revoking an agent token blocks future execution under that grant.
-- Source monitoring runs every 15 minutes; scheduled metrics run daily for recent receipts.
+- Autonomous supports two enabled monitoring profiles. Space checks of each source at least four hours apart. Scheduled metrics run daily for recent receipts.
 
 To recover safely, inspect the receipt and provider account before acting. Never delete the ledger to enable a second attempt.
 

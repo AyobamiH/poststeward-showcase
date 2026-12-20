@@ -399,7 +399,7 @@
             <p class="muted">
               Keep approval and account connections in your workspace.
               <a href="https://app.poststeward.com/docs/agent-guide">Read the agent setup guide</a> for CLI via HTTP,
-              document.modelContext and the operation catalogue. Provider API fees, if any, are separate.
+              document.modelContext and the operation catalogue. Use a future UTC time in ISO 8601 format and reuse the same key only for retries. Provider API fees, if any, are separate.
             </p>
           </div>
           <pre tabindex="0" class="machine-example">POST https://app.poststeward.com/api/operations/schedule_create
@@ -407,9 +407,9 @@ Authorization: Bearer &lt;scoped-agent-token&gt;
 
 {
   "campaign": "RETURNED_CAMPAIGN_ID",
-  "at": "2026-10-01T12:00:00Z",
+  "at": "FUTURE_UTC_TIMESTAMP",
   "timezone": "UTC",
-  "idempotencyKey": "schedule-2026-001"
+  "idempotencyKey": "UNIQUE_SCHEDULE_KEY"
 }
 
 → durable reservation

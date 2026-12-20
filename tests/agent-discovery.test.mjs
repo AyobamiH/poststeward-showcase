@@ -26,3 +26,37 @@ test("the external producer journey separates approval, supply and delivery", as
     assert.doesNotMatch(page, /Free: publishing|launch amount is intentionally unconfigured|current \d+-operation catalogue/, path);
   }
 });
+
+test("machine discovery separates the sample, paid plans and producer authority", async () => {
+  for (const path of ["product.json", "help.json"]) {
+    const { plans, preparation, liveDiscovery } = JSON.parse(await read(path));
+    assert.equal(plans.currency, "gbp", path);
+    assert.equal(plans.free.amount, 0);
+    assert.deepEqual(plans.free.features, ["sample_preview"]);
+    for (const [key, name, amount] of [["professional", "Professional", 1200], ["advanced", "Autonomous", 2900]]) {
+      assert.equal(plans[key].name, name);
+      assert.equal(plans[key].interval, "month");
+      assert.equal(plans[key].amount, amount);
+      assert.equal(plans[key].priceStatus, "configured");
+    }
+    assert.equal(liveDiscovery, "https://app.poststeward.com/help.json");
+    assert.equal(preparation.reviewed.ownerReviewRequired, true);
+    assert.equal(preparation.reviewed.automaticPublication, false);
+    assert.equal(preparation.autonomous.standingAuthorityRequired, true);
+    assert.equal(preparation.autonomous.externalProducer.requiresAgentTrigger, true);
+    assert.equal(preparation.autonomous.externalProducer.requiresWorkspaceModel, false);
+  }
+});
+
+test("commercial monitoring and scheduling examples respect service constraints", async () => {
+  const { limits } = JSON.parse(await read("help.json"));
+  assert.equal(limits.sourceMonitoringMinutes, 240);
+  assert.equal(limits.enabledSourceProfiles, 2);
+  for (const path of ["agent-guide.md", "agent-guide/index.html"]) {
+    assert.match(await read(path), /at least four hours apart/);
+  }
+  for (const path of ["index.html", "agent-guide/index.html"]) {
+    assert.match(await read(path), /FUTURE_UTC_TIMESTAMP/);
+    assert.doesNotMatch(await read(path), /"at":\s*"\d{4}-\d{2}-\d{2}T/);
+  }
+});

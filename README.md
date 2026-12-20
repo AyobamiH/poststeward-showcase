@@ -29,7 +29,7 @@ The agent guide, Markdown guide, `agents.txt`, `llms.txt`, `mcp.json`, help meta
 
 Homepage and onboarding copy describe the real product. Executable HTML examples use `https://app.poststeward.com`. The homepage links to the live application operation reference and help for the complete runtime catalogue; legacy static machine files remain documentation-only.
 
-The optional workspace demo at `/workspace/` uses sample records and inert controls and directs users to sign in for real work. It is not the primary workspace journey. Advanced is shown as coming soon.
+The optional workspace demo at `/workspace/` uses sample records and inert controls and directs users to sign in for real work. It is not the primary workspace journey. The free sample uses preview data. Professional and Autonomous are paid workspace plans. Confirm prices at https://app.poststeward.com/plans.json.
 
 ## Public routes
 

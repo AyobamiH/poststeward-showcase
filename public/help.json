@@ -28,7 +28,8 @@
   "limits": {
     "deliveryReservationsPerUtcDay": 20,
     "activeSchedulesPerWorkspace": 100,
-    "sourceMonitoringMinutes": 15,
+    "sourceMonitoringMinutes": 240,
+    "enabledSourceProfiles": 2,
     "scheduledMetrics": "daily for recent receipts"
   },
   "links": {
@@ -43,17 +44,60 @@
   "liveDiscovery": "https://app.poststeward.com/help.json",
   "plans": {
     "currency": "gbp",
-    "advanced": {
-      "amount": null,
+    "free": {
+      "amount": 0,
+      "features": [
+        "sample_preview"
+      ]
+    },
+    "professional": {
+      "name": "Professional",
       "interval": "month",
-      "priceStatus": "not_configured"
-    }
+      "features": [
+        "publishing",
+        "explicit_scheduling",
+        "routing",
+        "receipts",
+        "on_demand_metrics",
+        "all_agent_transports"
+      ],
+      "amount": 1200,
+      "priceStatus": "configured"
+    },
+    "advanced": {
+      "name": "Autonomous",
+      "includes": "professional",
+      "amount": 2900,
+      "priceStatus": "configured",
+      "interval": "month",
+      "features": [
+        "source_monitoring",
+        "replenishment",
+        "rolling_allocation",
+        "spacing_controls",
+        "scheduled_metrics"
+      ]
+    },
+    "providerCharges": "Provider API charges, where applicable, are separate. X requires separate customer funding for provider calls, including readback.",
+    "overages": "No automatic overage charges."
   },
   "preparation": {
-    "funding": "workspace_model_account",
-    "provider": "openai",
-    "companyModelKey": false,
-    "ownerReviewRequired": true,
-    "automaticPublication": false
+    "reviewed": {
+      "ownerReviewRequired": true,
+      "automaticPublication": false,
+      "approval": "Approve the exact revision before scheduling."
+    },
+    "autonomous": {
+      "standingAuthorityRequired": true,
+      "workspaceModel": {
+        "funding": "workspace_model_account"
+      },
+      "externalProducer": {
+        "requiresAgentTrigger": true,
+        "requiresWorkspaceModel": false,
+        "submission": "autonomy_submit",
+        "readback": "receipts_list"
+      }
+    }
   }
 }
