@@ -4,10 +4,13 @@
 Never restart on API failure, during active work, or in the first 10 minutes.
 """
 import json
+from pathlib import Path
+import runpy
 import subprocess
 import time
 
-REPO = 'repos/AyobamiH/poststeward-showcase/actions/runners?per_page=100'
+# The adjacent file resolves to the canonical code both in Git and on the host.
+registry = runpy.run_path(str(Path(__file__).resolve().with_name('cleanup-stale-runners.py')))['registry']
 PREFIX = 'poststeward-showcase-web-'
 MIN_AGE = 600
 
@@ -40,12 +43,15 @@ def has_worker():
     processes = run('docker', 'exec', 'poststeward-showcase-job', 'ps', '-eo', 'comm')
     return any('Runner.Worker' in line or 'RunnerWorker' in line for line in processes.splitlines())
 
+def active_registration():
+    data = registry(lambda path: json.loads(run('gh', 'api', path)))
+    return any(r['name'].startswith(PREFIX) and (r['status'] == 'online' or r['busy'])
+               for r in data['runners'])
+
+
 def main():
-    data = json.loads(run('gh', 'api', REPO))
-    if data['total_count'] > len(data['runners']):
-        raise RuntimeError('incomplete runner registry; no restart')
-    if any(r['status'] == 'online' and r['name'].startswith(PREFIX) for r in data['runners']):
-        print('online runner exists; no restart')
+    if active_registration():
+        print('online or busy runner exists; no restart')
         return
     state = container_state()
     if state is None or not state.get('Running'):
@@ -61,16 +67,16 @@ def main():
         print('worker executing; no restart')
         return
     time.sleep(2)
-    if container_state() is None:
-        print('JIT container disappeared during check; no restart')
+    # Pagination can take seconds. Recheck the container and worker afterwards.
+    if active_registration():
+        print('online or busy runner appeared; no restart')
+        return
+    current = container_state()
+    if not current or not current.get('Running') or current.get('StartedAt') != started:
+        print('JIT container disappeared or changed during check; no restart')
         return
     if has_worker():
         print('worker started during check; no restart')
-        return
-    # Fresh GitHub readback immediately before acting.
-    fresh = json.loads(run('gh', 'api', REPO))
-    if fresh['total_count'] > len(fresh['runners']) or any(r['status'] == 'online' and r['name'].startswith(PREFIX) for r in fresh['runners']):
-        print('online runner appeared; no restart')
         return
     print('offline idle JIT listener >10m; restarting dedicated service', flush=True)
     run('systemctl', '--user', 'restart', 'poststeward-showcase-runner.service', timeout=35)

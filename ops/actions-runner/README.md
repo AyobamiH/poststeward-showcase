@@ -42,6 +42,12 @@ run, and only deletes exact-prefix, offline, non-busy JIT registrations older
 than an hour. Each is individually re-read before deletion. The default is
 read-only dry-run. It never removes online, busy, foreign or recent runners.
 
+Both controllers use one paginated registry reader. A short page, changed
+total, repeated ID or invalid status prevents action. Install the canonical
+`ops/cleanup-stale-runners.py` beside `recover-offline-listener.py` before
+replacing recovery. The compatibility entry point belongs only in the checkout.
+Keep both originals for rollback. Validate a read-only dry run first.
+
 These are host-private owner-operated controls. Install their service/timer
 files under `~/.config/systemd/user/` and Python scripts under
 `~/.local/share/poststeward-showcase-runner/`, then `systemctl --user

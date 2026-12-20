@@ -57,14 +57,35 @@ def get(path):
     raise AssertionError('unreachable')
 
 
-def registry():
-    data = get(f'{REPO}?per_page=100')
-    if (not isinstance(data, dict) or type(data.get('total_count')) is not int
-            or not isinstance(data.get('runners'), list)
-            or data['total_count'] != len(data['runners'])
-            or data['total_count'] > 100):
-        raise RuntimeError('Incomplete or malformed GitHub runner registry; refusing cleanup')
-    return data
+def registry(read=None):
+    """Require an exact, non-overlapping page set before any runner effect."""
+    if read is None:
+        read = get
+    records = []
+    seen = set()
+    total = None
+    page = 1
+    while True:
+        suffix = '' if page == 1 else f'&page={page}'
+        data = read(f'{REPO}?per_page=100{suffix}')
+        if (not isinstance(data, dict) or type(data.get('total_count')) is not int
+                or data['total_count'] < 0 or not isinstance(data.get('runners'), list)):
+            raise RuntimeError('Incomplete or malformed GitHub runner registry')
+        if total is None:
+            total = data['total_count']
+        if total != data['total_count'] or len(data['runners']) != min(100, total - len(records)):
+            raise RuntimeError('Incomplete or changing GitHub runner registry')
+        for row in data['runners']:
+            if (not isinstance(row, dict) or type(row.get('id')) is not int or row['id'] <= 0
+                    or row['id'] in seen or not isinstance(row.get('name'), str)
+                    or not row['name'].strip() or type(row.get('busy')) is not bool
+                    or row.get('status') not in ('online', 'offline')):
+                raise RuntimeError('Incomplete or duplicate GitHub runner identity')
+            seen.add(row['id'])
+            records.append(row)
+        if len(records) == total:
+            return {'total_count': total, 'runners': records}
+        page += 1
 
 
 def candidates(now, runners, age):
