@@ -9,6 +9,7 @@ const wranglerVersion = "4.130.0";
 const cloudflareAccountId = "6ddcbcb8474f1a7e460b2f0aabec0e2f";
 const operationNames = [
   "autonomy_request",
+  "autonomy_submit",
   "autonomy_list",
   "autonomy_configure",
   "autonomy_pause",

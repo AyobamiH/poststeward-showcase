@@ -1,7 +1,7 @@
 [
   {
     "name": "autonomy_request",
-    "description": "Ask the standing producer to fill an actual stock deficit using owner-selected sources and context. Reuses an existing durable request. Agent model spending still requires owner consent.",
+    "description": "Fill an actual stock deficit under standing authority. A workspace model prepares content, or the selected external agent receives a pinned evidence request to fulfil with autonomy_submit. Existing durable requests are reused; refreshSource can re-read an exact unadmitted external request revision. Only model production spends model allowance.",
     "scope": "campaign:write",
     "tier": "advanced",
     "effects": [
@@ -15,6 +15,7 @@
     },
     "inspection": "autonomy_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -24,6 +25,27 @@
           "minLength": 1,
           "maxLength": 100,
           "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "refreshSource": {
+          "type": "object",
+          "properties": {
+            "preparation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            },
+            "revision": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "preparation",
+            "revision"
+          ],
+          "additionalProperties": false
         },
         "idempotencyKey": {
           "type": "string",
@@ -42,8 +64,304 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
+    }
+  },
+  {
+    "name": "autonomy_submit",
+    "description": "Submit the selected external agent’s exact variants and evidence references for an outstanding standing request. Server checks admit immutable supply to the existing publisher without another owner review or model call.",
+    "scope": "campaign:write",
+    "tier": "advanced",
+    "effects": [
+      "STATE_WRITE",
+      "FUTURE_CONSEQUENCE"
+    ],
+    "example": {
+      "project": "product",
+      "preparation": "RETURNED_PREPARATION_ID",
+      "revision": 1,
+      "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "strategy": {
+        "changes": [
+          {
+            "fact": "The documented publisher preserves immutable campaign content.",
+            "sources": [
+              {
+                "evidence": "documentation-1",
+                "quote": "The publisher preserves immutable campaign content."
+              }
+            ],
+            "audienceProblem": "Operators need an inspectable record of the content they scheduled.",
+            "implication": "Explain the documented publication record without claiming unverified outcomes."
+          }
+        ],
+        "positioning": "Explain the documented publisher and its inspectable content record.",
+        "objective": "Help operators understand publication records.",
+        "audience": "Software operators",
+        "channelApproach": "Use a concise, source-qualified explanation.",
+        "missingContext": [],
+        "risks": []
+      },
+      "drafts": [
+        {
+          "alias": "product_x",
+          "text": "The documentation describes immutable campaign content, so the scheduled text can be inspected as a fixed record.",
+          "claims": [
+            {
+              "claim": "The publisher preserves immutable campaign content.",
+              "sources": [
+                {
+                  "evidence": "documentation-1",
+                  "quote": "The publisher preserves immutable campaign content."
+                }
+              ]
+            }
+          ],
+          "rationale": "Explain the recorded source fact for the configured audience."
+        }
+      ],
+      "idempotencyKey": "autonomy-submit-001"
     },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    "inspection": "autonomy_list",
+    "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "preparation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "revision": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceDigest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "strategy": {
+          "type": "object",
+          "properties": {
+            "changes": {
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fact": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000,
+                    "description": "What the quoted source explicitly documents. Preserve synthetic/test/unreleased qualifications. Do not claim production availability from source notes."
+                  },
+                  "sources": {
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "evidence": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "quote": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 600
+                        }
+                      },
+                      "required": [
+                        "evidence",
+                        "quote"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "audienceProblem": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "A restrained proposed audience problem, labelled as a hypothesis unless supplied evidence establishes it. No invented customer facts or delays."
+                  },
+                  "implication": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "A proposed connection to the stated objective, distinct from source facts. No unproved efficiency, adoption or outcome guarantees."
+                  }
+                },
+                "required": [
+                  "fact",
+                  "sources",
+                  "audienceProblem",
+                  "implication"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "positioning": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 2000,
+              "description": "Scope-qualified positioning for the owner's objective. Explicitly identify a synthetic fixture as synthetic; never market it as a real product launch."
+            },
+            "objective": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 1000
+            },
+            "audience": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 1000
+            },
+            "channelApproach": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 2000,
+              "description": "How to explain supported facts on the selected providers while preserving source qualifications. Account aliases do not establish product identity."
+            },
+            "missingContext": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "description": "Blocking facts essential to the stated objective. Each item must identify the objective requirement, absent fact and why omitting its claim would not fulfil the objective. Return [] when a safe explanation of supplied facts suffices. Optional integrations, adoption, availability or performance research does not block a campaign making no such claims."
+            },
+            "risks": {
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "description": "Concrete interpretation limits and unsupported claims to exclude. Optional research questions are non-blocking risks, not essential missing context."
+            }
+          },
+          "required": [
+            "changes",
+            "positioning",
+            "objective",
+            "audience",
+            "channelApproach",
+            "missingContext",
+            "risks"
+          ],
+          "additionalProperties": false
+        },
+        "drafts": {
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "alias": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12500
+              },
+              "claims": {
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "claim": {
+                      "type": "string",
+                      "minLength": 5,
+                      "maxLength": 1000
+                    },
+                    "sources": {
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "evidence": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "quote": {
+                            "type": "string",
+                            "minLength": 10,
+                            "maxLength": 600
+                          }
+                        },
+                        "required": [
+                          "evidence",
+                          "quote"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "claim",
+                    "sources"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 5,
+                "maxLength": 1500
+              }
+            },
+            "required": [
+              "alias",
+              "text",
+              "claims",
+              "rationale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "project",
+        "preparation",
+        "revision",
+        "sourceDigest",
+        "strategy",
+        "drafts",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
   },
   {
     "name": "autonomy_list",
@@ -56,6 +374,7 @@
     "example": {},
     "inspection": "autonomy_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -67,8 +386,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "autonomy_configure",
@@ -109,6 +427,7 @@
     },
     "inspection": "autonomy_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -232,6 +551,63 @@
           "minimum": 1,
           "maximum": 100
         },
+        "window": {
+          "type": "object",
+          "properties": {
+            "durationHours": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8760
+            },
+            "maxPosts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "durationHours",
+            "maxPosts"
+          ],
+          "additionalProperties": false
+        },
+        "producer": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "workspace_model"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "external_agent"
+                },
+                "grant": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                }
+              },
+              "required": [
+                "kind",
+                "grant"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
         "idempotencyKey": {
           "type": "string",
           "minLength": 8,
@@ -255,8 +631,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "autonomy_pause",
@@ -273,6 +648,7 @@
     },
     "inspection": "autonomy_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -300,8 +676,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "model_status",
@@ -314,6 +689,7 @@
     "example": {},
     "inspection": "model_status",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -325,8 +701,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "model_connect",
@@ -347,6 +722,7 @@
     },
     "inspection": "model_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -562,8 +938,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "model_disconnect",
@@ -578,6 +953,7 @@
     },
     "inspection": "model_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -598,8 +974,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparations_list",
@@ -612,6 +987,7 @@
     "example": {},
     "inspection": "preparations_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -623,8 +999,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_export",
@@ -639,6 +1014,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -660,8 +1036,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_archive",
@@ -679,6 +1054,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -717,8 +1093,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_project_put",
@@ -738,6 +1113,7 @@
     },
     "inspection": "workspace_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -783,8 +1159,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_create",
@@ -818,6 +1193,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -942,8 +1318,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_edit",
@@ -963,6 +1338,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1125,8 +1501,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_regenerate",
@@ -1146,6 +1521,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1237,8 +1613,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_reject",
@@ -1255,6 +1630,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1288,8 +1664,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "preparation_approve",
@@ -1307,6 +1682,7 @@
     },
     "inspection": "preparations_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1345,8 +1721,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "workspace_status",
@@ -1359,6 +1734,7 @@
     "example": {},
     "inspection": "workspace_status",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1370,8 +1746,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "publishing_capabilities",
@@ -1384,6 +1759,7 @@
     "example": {},
     "inspection": "publishing_capabilities",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1395,8 +1771,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "accounts_list",
@@ -1409,6 +1784,7 @@
     "example": {},
     "inspection": "accounts_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1420,8 +1796,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "account_disconnect",
@@ -1438,6 +1813,7 @@
     },
     "inspection": "accounts_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1465,8 +1841,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "project_put",
@@ -1486,6 +1861,7 @@
     },
     "inspection": "projects_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1531,8 +1907,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "projects_list",
@@ -1545,6 +1920,7 @@
     "example": {},
     "inspection": "projects_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1556,8 +1932,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "campaign_create",
@@ -1576,6 +1951,7 @@
     },
     "inspection": "campaign_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1618,8 +1994,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "campaign_get",
@@ -1634,6 +2009,7 @@
     },
     "inspection": "campaign_get",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1655,8 +2031,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "campaign_validate",
@@ -1671,6 +2046,7 @@
     },
     "inspection": "campaign_get",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1692,8 +2068,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "publish_now",
@@ -1710,6 +2085,7 @@
     },
     "inspection": "receipts_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1737,8 +2113,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "schedule_create",
@@ -1757,6 +2132,7 @@
     },
     "inspection": "receipts_list",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1794,8 +2170,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "schedule_cancel",
@@ -1812,6 +2187,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1839,8 +2215,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "delivery_approve",
@@ -1857,6 +2232,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1884,8 +2260,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "delivery_reject",
@@ -1902,6 +2277,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1929,8 +2305,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "schedule_replace",
@@ -1950,6 +2325,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1994,8 +2370,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "receipt_get",
@@ -2010,6 +2385,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2031,8 +2407,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "receipt_recheck",
@@ -2048,6 +2423,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2075,8 +2451,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "receipts_list",
@@ -2091,6 +2466,7 @@
     },
     "inspection": "receipts_list",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2115,8 +2491,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "workspace_export",
@@ -2129,6 +2504,7 @@
     "example": {},
     "inspection": "workspace_export",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2140,8 +2516,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "metrics_capture",
@@ -2157,6 +2532,7 @@
     },
     "inspection": "receipt_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2184,8 +2560,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "publishing_pause",
@@ -2202,6 +2577,7 @@
     },
     "inspection": "workspace_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2226,8 +2602,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "automation_configure",
@@ -2253,6 +2628,7 @@
     },
     "inspection": "automation_inspect",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2338,8 +2714,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "engagement_inspect",
@@ -2352,6 +2727,7 @@
     "example": {},
     "inspection": "engagement_inspect",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2363,8 +2739,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "automation_inspect",
@@ -2377,6 +2752,7 @@
     "example": {},
     "inspection": "automation_inspect",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2388,8 +2764,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "automation_preview",
@@ -2404,6 +2779,7 @@
     },
     "inspection": "automation_inspect",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2425,8 +2801,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "automation_enable",
@@ -2443,6 +2818,7 @@
     },
     "inspection": "automation_inspect",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2470,8 +2846,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "automation_pause",
@@ -2488,6 +2863,7 @@
     },
     "inspection": "automation_inspect",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2515,8 +2891,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "billing_status",
@@ -2529,6 +2904,7 @@
     "example": {},
     "inspection": "billing_status",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2540,8 +2916,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "billing_quote",
@@ -2557,6 +2932,7 @@
     },
     "inspection": "billing_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2592,8 +2968,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "billing_checkout",
@@ -2609,6 +2984,7 @@
     },
     "inspection": "billing_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2636,8 +3012,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": true
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "billing_portal",
@@ -2652,6 +3027,7 @@
     },
     "inspection": "billing_status",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2672,8 +3048,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "runtime_inspect",
@@ -2689,6 +3064,7 @@
     },
     "inspection": "runtime_command_get",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2719,8 +3095,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "runtime_schedule_create",
@@ -2739,6 +3114,7 @@
     },
     "inspection": "runtime_command_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2784,8 +3160,7 @@
       "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "runtime_schedule_cancel",
@@ -2801,6 +3176,7 @@
     },
     "inspection": "runtime_command_get",
     "retry": "Reuse the same idempotencyKey and exact inputs. Inspect status after disconnection; never create a fresh key to bypass an uncertain result.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2826,8 +3202,7 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   },
   {
     "name": "runtime_command_get",
@@ -2842,6 +3217,7 @@
     },
     "inspection": "runtime_command_get",
     "retry": "Safe to repeat.",
+    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2862,7 +3238,6 @@
       "destructiveHint": false,
       "idempotentHint": true,
       "openWorldHint": false
-    },
-    "tierMeaning": "Legacy operation category only. Check billing_status and workspace permissions for access."
+    }
   }
 ]

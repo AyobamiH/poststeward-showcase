@@ -4,7 +4,7 @@
   "showcase": true,
   "showcaseNote": "Documentation and UI only; poststeward.com does not expose effectful publishing endpoints.",
   "summary": "Scoped agent publishing over MCP/HTTP/WebMCP with exact copy, explicit routing and durable receipts.",
-  "operationCount": 51,
+  "operationCount": 52,
   "scopes": [
     "read",
     "campaign:write",
@@ -37,7 +37,8 @@
     "llms": "/llms.txt",
     "mcp": "/mcp.json",
     "openapi": "/openapi.json",
-    "operations": "/docs/operations.md"
+    "operations": "/docs/operations.md",
+    "chatgpt": "https://app.poststeward.com/chatgpt-setup"
   },
   "liveDiscovery": "https://app.poststeward.com/help.json",
   "plans": {
