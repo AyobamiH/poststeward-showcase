@@ -16,3 +16,21 @@ document.querySelectorAll('[data-copy]').forEach(button => {
     }
   });
 });
+
+// Preserve only the published campaign tuple. No cookies, arbitrary query
+// forwarding or changes to links outside the two hosted entry points.
+if (location.pathname === '/') {
+  const query = new URLSearchParams(location.search);
+  const campaign = 'ps_receipts_20261229';
+  const expected = { utm_source: 'linkedin', utm_medium: 'organic_social', utm_campaign: campaign };
+  if (Object.entries(expected).every(([key, value]) =>
+    query.getAll(key).length === 1 && query.get(key) === value)) {
+    for (const link of document.querySelectorAll('a[href]')) {
+      const url = new URL(link.href, location.href);
+      if (url.origin !== 'https://app.poststeward.com' || url.search ||
+          !['/app', '/auth/login'].includes(url.pathname)) continue;
+      url.searchParams.set('campaign', campaign);
+      link.href = url.href;
+    }
+  }
+}
